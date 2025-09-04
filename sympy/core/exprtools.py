@@ -1176,7 +1176,14 @@ def factor_terms(expr, radical=False, clear=False, fraction=False, sign=True):
         if p.is_Add:
             list_args = [do(a) for a in Add.make_args(p)]
             # get a common negative (if there) which gcd_terms does not remove
-            if all(a.as_coeff_Mul()[0] < 0 for a in list_args):
+            coeffs = []
+            for a in list_args:
+                c, _ = a.as_coeff_Mul()
+                if c is S.NaN or (c.is_negative is None and c.is_nonnegative is None):
+                    coeffs = None
+                    break
+                coeffs.append(c)
+            if coeffs is not None and all(c.is_negative for c in coeffs):
                 cont = -cont
                 list_args = [-a for a in list_args]
             # watch out for exp(-(x+2)) which gcd_terms will change to exp(-x-2)

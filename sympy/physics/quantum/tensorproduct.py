@@ -251,6 +251,14 @@ class TensorProduct(Expr):
                         tp = tp._eval_expand_tensorproduct()
                     add_args.append(tp)
                 break
+            elif isinstance(args[i], Pow) and isinstance(args[i].base, TensorProduct):
+                base_tp = args[i].base
+                exp = args[i].exp
+                new_args = [arg ** exp for arg in base_tp.args]
+                tp = TensorProduct(*args[:i] + (TensorProduct(*new_args),) + args[i + 1:])
+                if isinstance(tp, TensorProduct):
+                    tp = tp._eval_expand_tensorproduct()
+                return tp
 
         if add_args:
             return Add(*add_args)
@@ -382,7 +390,13 @@ def tensor_product_simp(e, **hints):
     if isinstance(e, Add):
         return Add(*[tensor_product_simp(arg) for arg in e.args])
     elif isinstance(e, Pow):
-        return tensor_product_simp(e.base) ** e.exp
+        base = e.base
+        exp = e.exp
+        if isinstance(base, TensorProduct):
+            new_args = [arg ** exp for arg in base.args]
+            return tensor_product_simp(TensorProduct(*new_args))
+        else:
+            return tensor_product_simp(base) ** exp
     elif isinstance(e, Mul):
         return tensor_product_simp_Mul(e)
     elif isinstance(e, Commutator):

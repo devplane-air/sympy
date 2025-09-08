@@ -57,6 +57,30 @@ def test_issue_5923():
         TensorProduct(1, OuterProduct(Qubit(1), QubitBra(1)))
 
 
+def test_tensor_product_pow():
+    from sympy.physics.paulialgebra import Pauli
+    
+    expr1 = TP(1, 1)**2
+    expected1 = TP(1, 1)
+    assert tensor_product_simp(expr1) == expected1
+    assert expr1.expand(tensorproduct=True) == expected1
+    
+    expr2 = TP(1, Pauli(3))**2
+    expected2 = TP(1, 1)
+    assert tensor_product_simp(expr2) == expected2
+    assert expr2.expand(tensorproduct=True) == expected2
+    
+    expr3 = TP(A, B)**2
+    expected3 = TP(A**2, B**2)
+    assert tensor_product_simp(expr3) == expected3
+    assert expr3.expand(tensorproduct=True) == expected3
+    
+    expr4 = TP(Pauli(1), Pauli(2))**4
+    expected4 = TP(1, 1)
+    assert tensor_product_simp(expr4) == expected4
+    assert expr4.expand(tensorproduct=True) == expected4
+
+
 def test_eval_trace():
     # This test includes tests with dependencies between TensorProducts
     #and density operators. Since, the test is more to test the behavior of
